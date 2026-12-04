@@ -2,6 +2,18 @@
 
 Plataforma local-first de diagnóstico, automação, segurança defensiva e operações técnicas da **Inteligência do Topo (IDT)**, integrando a unidade de assistência técnica **SebastianCom**.
 
+## Abrir a interface
+
+[Abrir demonstração no navegador](https://miguelfaraujo.github.io/lab-blueprint/fieldops/) · [Instalação operacional](docs/BUILD_AND_RUN.md)
+
+A demonstração permite navegar pelas telas com dados fictícios. Para guardar uma cópia no Kali ou em outro desktop Linux e abri-la mesmo offline:
+
+```bash
+curl -fL https://miguelfaraujo.github.io/lab-blueprint/fieldops/index.html -o idt-fieldops.html && xdg-open idt-fieldops.html
+```
+
+Para atualizar a demonstração a partir desta pasta, execute `python3 scripts/build_preview.py > preview/index.html`.
+
 ## Padronização de Áreas (IDT Technical Operations)
 - **IDT Command Center**: visão geral, KPIs separados (`Instaladas`, `CALLABLE+`, `Funcionais Validadas`, `Gate 40%`), OS abertas e nós verificados.
 - **IDT Network & Diag**: execução dos 9 workflows somente leitura vinculados a uma OS.

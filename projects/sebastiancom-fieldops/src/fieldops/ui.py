@@ -124,6 +124,8 @@ pre{margin:0;white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;
 .toast{position:fixed;bottom:18px;right:18px;background:var(--surface);border:1px solid var(--cyan);padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px #0006;display:none;z-index:50;font-size:13px}
 @media(max-width:980px){.grid4,.grid3,.grid2{grid-template-columns:1fr 1fr}.search{width:130px}}
 @media(max-width:720px){
+  .topbar{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px}
+  .top-right{flex-wrap:wrap;max-width:100%}.sidebar{overflow-y:auto}.card{min-width:0;overflow-x:auto}
   .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
   .grid4,.grid3,.grid2{grid-template-columns:1fr}
