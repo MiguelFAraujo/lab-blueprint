@@ -23,6 +23,7 @@ from fieldops_core import (  # noqa: E402
     run_workflow,
 )
 from fieldops.audit import list_audit_events  # noqa: E402
+from fieldops.connectors import IdtOsClient, check_all_connectors  # noqa: E402
 from fieldops.infra import check_infrastructure, list_infra_checks  # noqa: E402
 from fieldops.reports import generate_report_html  # noqa: E402
 from fieldops.scheduler import (  # noqa: E402
@@ -203,6 +204,24 @@ def get_report(run_id: str, os_number: str = "", conclusion: str = "") -> dict:
 def check_lab_infrastructure() -> list[dict]:
     """Run real non-destructive checks for local station, Tailscale, and configured services."""
     return check_infrastructure(actor="mcp")
+
+
+@server.tool()
+def check_ecosystem_integrations() -> list[dict]:
+    """Check IDT-OS, IDT Atendimento (minimized read-only), and n8n connector status."""
+    return check_all_connectors()
+
+
+@server.tool()
+def list_idtos_orders(page: int = 0) -> dict:
+    """List official service orders from IDT-OS REST API v1."""
+    return IdtOsClient().list_os(page=page)
+
+
+@server.tool()
+def link_run_to_idtos(os_id: str, run_id: str, summary: str, dry_run: bool = True) -> dict:
+    """Attach a FieldOps diagnostic run reference to an IDT-OS order (dry_run=True by default)."""
+    return IdtOsClient().link_diagnostic_annotation(os_id, run_id, summary, dry_run=dry_run, actor="mcp")
 
 
 @server.tool()

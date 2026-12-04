@@ -107,6 +107,7 @@ const NAV_ITEMS = [
   {id:'automation', label:'Automation Hub', icon:'M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z'},
   {id:'tools', label:'Tool Center', icon:'M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z'},
   {id:'infra', label:'Infraestrutura', icon:'M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2'},
+  {id:'integrations', label:'Integrações', icon:'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'},
   {id:'reports', label:'Relatórios', icon:'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'},
   {id:'audit', label:'Auditoria', icon:'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'},
   {id:'settings', label:'Configurações', icon:'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'}
@@ -116,6 +117,7 @@ let STATE = null;
 let ACTIVE_TAB = location.hash.replace('#','') || 'command';
 let LAST_RUN_DETAIL = null;
 let TOOL_FILTER_STATE = 'ALL';
+let CONNECTORS_STATE = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badgeCls = st => ['OK','VALIDATED','ONLINE','PASS','completed','concluida','entregue'].includes(st) ? 'ok' :
@@ -358,6 +360,21 @@ function render(){
       </div>`;
   }
 
+  else if(ACTIVE_TAB==='integrations'){
+    const list = CONNECTORS_STATE || [];
+    app.innerHTML=`
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3>Conectores do Ecossistema (IDT-OS · IDT Atendimento · n8n)</h3>
+          <button class="btn" onclick="checkConnectors()">Verificar Conectores Agora</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">Credenciais lidas apenas em runtime via variáveis de ambiente (<code>FIELDOPS_IDTOS_*</code>, <code>FIELDOPS_ATENDIMENTO_*</code>, <code>FIELDOPS_N8N_URL</code>). Envio de WhatsApp permanece desabilitado por padrão.</p>
+        <table><thead><tr><th>Serviço</th><th>Estado</th><th>Latência</th><th>Detalhes / Métricas Minimizadas</th></tr></thead><tbody>
+          ${list.map(c=>`<tr><td><b>${esc(c.service)}</b></td><td><span class="pill ${badgeCls(c.status)}">${esc(c.status)}</span></td><td>${c.latency_ms!=null?c.latency_ms+' ms':'—'}</td><td>${esc(c.details)} ${c.metrics?`<code>${esc(JSON.stringify(c.metrics))}</code>`:''}</td></tr>`).join('') || '<tr><td colspan="4">Clique em "Verificar Conectores Agora" para consultar IDT-OS, IDT Atendimento e n8n.</td></tr>'}
+        </tbody></table>
+      </div>`;
+  }
+
   else if(ACTIVE_TAB==='reports'){
     app.innerHTML=`
       <div class="grid2">
@@ -419,6 +436,7 @@ async function runSchedulerTick(){ try{ const r=await api('/api/scheduler/tick',
 async function cancelTask(id){ try{ await api('/api/queue/cancel','POST',{task_id:id}); await refresh(); toast('Tarefa cancelada'); }catch(e){toast(e.message);} }
 async function runToolsAudit(){ try{ toast('Auditando adaptadores...'); await api('/api/tools/audit','POST',{}); await refresh(); toast('Auditoria concluída!'); }catch(e){toast(e.message);} }
 async function runInfraCheck(){ try{ await api('/api/infra/check','POST',{}); await refresh(); toast('Infraestrutura verificada!'); }catch(e){toast(e.message);} }
+async function checkConnectors(){ try{ const r=await api('/api/integrations/check','POST',{}); CONNECTORS_STATE=r.connectors; render(); toast('Conectores verificados!'); }catch(e){toast(e.message);} }
 function setToolFilter(st){ TOOL_FILTER_STATE=st; render(); }
 
 async function toggleTheme(){

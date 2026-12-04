@@ -221,6 +221,9 @@ def test_mcp_server_tools_registered():
         "run_scheduler_tick",
         "get_report",
         "check_lab_infrastructure",
+        "check_ecosystem_integrations",
+        "list_idtos_orders",
+        "link_run_to_idtos",
         "get_audit_log",
     }
     assert expected.issubset(names)

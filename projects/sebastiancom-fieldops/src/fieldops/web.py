@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import fieldops_core  # noqa: E402
 from fieldops.audit import list_audit_events, record_audit  # noqa: E402
+from fieldops.connectors import IdtOsClient, check_all_connectors  # noqa: E402
 from fieldops.db import get_conn  # noqa: E402
 from fieldops.infra import check_infrastructure, list_infra_checks  # noqa: E402
 from fieldops.reports import generate_report_html  # noqa: E402
@@ -256,6 +257,18 @@ class FieldOpsHandler(BaseHTTPRequestHandler):
             elif path == "/api/infra/check":
                 res = check_infrastructure(actor="web-ui", db_path=db_path)
                 self._send_json(200, {"nodes": res})
+            elif path == "/api/integrations/check":
+                self._send_json(200, {"connectors": check_all_connectors()})
+            elif path == "/api/integrations/idtos/annotate":
+                res = IdtOsClient().link_diagnostic_annotation(
+                    data.get("os_id", ""),
+                    str(data.get("run_id", "")),
+                    str(data.get("summary", "")),
+                    dry_run=bool(data.get("dry_run", True)),
+                    actor="web-ui",
+                    db_path=db_path,
+                )
+                self._send_json(200, res)
             elif path == "/api/reports/generate":
                 res = generate_report_html(
                     str(data.get("run_id", "")),
