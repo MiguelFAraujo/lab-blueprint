@@ -999,5 +999,33 @@
     "category": "reporting",
     "mode": "read_only",
     "eligible": true
+  },
+  {
+    "id": "uname",
+    "binary": "uname",
+    "category": "system",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "free",
+    "binary": "free",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "df",
+    "binary": "df",
+    "category": "storage",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ip",
+    "binary": "ip",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
   }
 ]
