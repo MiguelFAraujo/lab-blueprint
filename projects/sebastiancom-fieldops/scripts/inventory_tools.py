@@ -64,6 +64,7 @@ def main() -> int:
             and state.get("status") == "validated"
             and state.get("smoke_test_passed") is True
             and state.get("workflow_id")
+            and state.get("evidence_ref")
         )
         rows.append({
             "id": tool_id,
@@ -77,6 +78,7 @@ def main() -> int:
             "adapter_status": state.get("status", "not_implemented"),
             "workflow_id": state.get("workflow_id", ""),
             "smoke_test_passed": bool(state.get("smoke_test_passed", False)),
+            "evidence_ref": state.get("evidence_ref", ""),
             "validated": validated,
             "reason": state.get("reason", ""),
         })
