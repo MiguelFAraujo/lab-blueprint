@@ -14,6 +14,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
+from fieldops.audit import record_audit
+from fieldops.db import ensure_db, get_conn
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 CATALOG_PATH = ROOT / "config" / "tool-catalog.json"
@@ -246,47 +249,34 @@ def coverage() -> dict[str, Any]:
 
 def init_db() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS runs (
-                run_id TEXT PRIMARY KEY,
-                workflow_id TEXT NOT NULL,
-                started_at TEXT NOT NULL,
-                duration_seconds REAL NOT NULL,
-                status TEXT NOT NULL,
-                result_json TEXT NOT NULL
-            )
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS adapter_runs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                tool_id TEXT NOT NULL,
-                quality_state TEXT NOT NULL,
-                workflow_id TEXT NOT NULL,
-                executed_at TEXT NOT NULL,
-                duration_seconds REAL NOT NULL,
-                evidence_ref TEXT NOT NULL,
-                parsed_json TEXT NOT NULL,
-                error TEXT NOT NULL
-            )
-        """)
+    ensure_db(DB_PATH)
 
 
 def recent_runs(limit: int = 10) -> list[dict[str, Any]]:
     init_db()
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
+    with get_conn(DB_PATH) as conn:
         rows = conn.execute(
-            "SELECT run_id, workflow_id, started_at, duration_seconds, status "
+            "SELECT run_id, workflow_id, started_at, duration_seconds, status, os_number "
             "FROM runs ORDER BY started_at DESC LIMIT ?", (limit,)
         ).fetchall()
     return [dict(r) for r in rows]
 
 
+def get_run_detail(run_id: str) -> dict[str, Any]:
+    init_db()
+    with get_conn(DB_PATH) as conn:
+        row = conn.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+        if not row:
+            raise ValueError(f"Execução não encontrada: {run_id}")
+    data = json.loads(row["result_json"])
+    data["run_id"] = row["run_id"]
+    data["os_number"] = row["os_number"]
+    return data
+
+
 def recent_adapter_runs(limit: int = 20) -> list[dict[str, Any]]:
     init_db()
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
+    with get_conn(DB_PATH) as conn:
         rows = conn.execute(
             "SELECT tool_id, quality_state, workflow_id, executed_at, duration_seconds, evidence_ref "
             "FROM adapter_runs ORDER BY id DESC LIMIT ?", (limit,)
@@ -324,7 +314,7 @@ def _run_allowed(argv: Sequence[str], timeout: int = 20) -> dict[str, Any]:
         }
 
 
-def run_workflow(workflow_id: str) -> dict[str, Any]:
+def run_workflow(workflow_id: str, os_number: str = "", actor: str = "operator") -> dict[str, Any]:
     if workflow_id not in WORKFLOWS:
         raise ValueError("Workflow not found. Arbitrary commands are not accepted.")
     profile = WORKFLOWS[workflow_id]
@@ -342,6 +332,7 @@ def run_workflow(workflow_id: str) -> dict[str, Any]:
         "workflow_id": workflow_id,
         "workflow_name": profile["name"],
         "mode": profile["mode"],
+        "os_number": os_number,
         "started_at": started_at,
         "duration_seconds": duration,
         "status": "ATTENTION" if failed else "OK",
@@ -349,17 +340,32 @@ def run_workflow(workflow_id: str) -> dict[str, Any]:
     }
     init_db()
     run_id = str(uuid.uuid4())
-    with sqlite3.connect(DB_PATH) as conn:
+    with get_conn(DB_PATH) as conn:
         conn.execute(
-            "INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO runs (run_id, workflow_id, started_at, duration_seconds, status, result_json, os_number) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             (run_id, workflow_id, started_at, duration, result["status"],
-             json.dumps(result, ensure_ascii=False)),
+             json.dumps(result, ensure_ascii=False), os_number),
         )
+        if os_number:
+            conn.execute(
+                "UPDATE service_orders SET last_run_id = ?, updated_at = ? WHERE os_number = ?",
+                (run_id, started_at, os_number),
+            )
     result["run_id"] = run_id
     report_dir = ROOT / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / f"{run_id}.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    record_audit(
+        "workflow.run",
+        "workflow",
+        run_id,
+        result["status"],
+        actor=actor,
+        details={"workflow_id": workflow_id, "os_number": os_number, "duration": duration},
+        db_path=DB_PATH,
     )
     return result
 
