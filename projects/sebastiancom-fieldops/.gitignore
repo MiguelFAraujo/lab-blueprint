@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.agents/mcp_config.json
+config/adapter-status.json
+config/authorized-scopes.yaml
+data/*
+!data/.gitkeep
+reports/*
+!reports/.gitkeep
+*.sqlite3
+*.db
+.DS_Store

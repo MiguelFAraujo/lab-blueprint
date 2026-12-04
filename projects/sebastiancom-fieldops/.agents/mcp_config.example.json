@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sebastiancom-fieldops": {
+      "command": "/ABSOLUTE/PATH/TO/PROJECT/.venv/bin/python",
+      "args": [
+        "/ABSOLUTE/PATH/TO/PROJECT/scripts/fieldops_mcp.py"
+      ]
+    }
+  }
+}

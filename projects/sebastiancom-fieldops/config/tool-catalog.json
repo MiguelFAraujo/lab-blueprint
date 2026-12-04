@@ -1,0 +1,1031 @@
+[
+  {
+    "id": "nmap",
+    "binary": "nmap",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "arp-scan",
+    "binary": "arp-scan",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "netdiscover",
+    "binary": "netdiscover",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "fping",
+    "binary": "fping",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "traceroute",
+    "binary": "traceroute",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "tracepath",
+    "binary": "tracepath",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "mtr",
+    "binary": "mtr",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "iperf3",
+    "binary": "iperf3",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "dig",
+    "binary": "dig",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "host",
+    "binary": "host",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "whois",
+    "binary": "whois",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "dnsrecon",
+    "binary": "dnsrecon",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "dnsenum",
+    "binary": "dnsenum",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "fierce",
+    "binary": "fierce",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "theHarvester",
+    "binary": "theHarvester",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "recon-ng",
+    "binary": "recon-ng",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "enum4linux-ng",
+    "binary": "enum4linux-ng",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "smbclient",
+    "binary": "smbclient",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "snmpwalk",
+    "binary": "snmpwalk",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "ncat",
+    "binary": "ncat",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "socat",
+    "binary": "socat",
+    "category": "network",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "tcpdump",
+    "binary": "tcpdump",
+    "category": "traffic",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "tshark",
+    "binary": "tshark",
+    "category": "traffic",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "dumpcap",
+    "binary": "dumpcap",
+    "category": "traffic",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "capinfos",
+    "binary": "capinfos",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "captype",
+    "binary": "captype",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "editcap",
+    "binary": "editcap",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "mergecap",
+    "binary": "mergecap",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "text2pcap",
+    "binary": "text2pcap",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "reordercap",
+    "binary": "reordercap",
+    "category": "traffic",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "tcpflow",
+    "binary": "tcpflow",
+    "category": "traffic",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "tcpick",
+    "binary": "tcpick",
+    "category": "traffic",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "testssl",
+    "binary": "testssl",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "sslscan",
+    "binary": "sslscan",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "sslyze",
+    "binary": "sslyze",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "whatweb",
+    "binary": "whatweb",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "nikto",
+    "binary": "nikto",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "wapiti",
+    "binary": "wapiti",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "nuclei",
+    "binary": "nuclei",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "zaproxy",
+    "binary": "zaproxy",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "wpscan",
+    "binary": "wpscan",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "feroxbuster",
+    "binary": "feroxbuster",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "gobuster",
+    "binary": "gobuster",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "dirb",
+    "binary": "dirb",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "ffuf",
+    "binary": "ffuf",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "httpx",
+    "binary": "httpx",
+    "category": "web",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "sqlmap",
+    "binary": "sqlmap",
+    "category": "web",
+    "mode": "lab_only",
+    "eligible": true
+  },
+  {
+    "id": "fls",
+    "binary": "fls",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "mmls",
+    "binary": "mmls",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "fsstat",
+    "binary": "fsstat",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "istat",
+    "binary": "istat",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "tsk-recover",
+    "binary": "tsk_recover",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "hashdeep",
+    "binary": "hashdeep",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ssdeep",
+    "binary": "ssdeep",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "exiftool",
+    "binary": "exiftool",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "binwalk",
+    "binary": "binwalk",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "binwalk3",
+    "binary": "binwalk3",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "foremost",
+    "binary": "foremost",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "scalpel",
+    "binary": "scalpel",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "testdisk",
+    "binary": "testdisk",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "photorec",
+    "binary": "photorec",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "ddrescue",
+    "binary": "ddrescue",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "bulk-extractor",
+    "binary": "bulk_extractor",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ewfinfo",
+    "binary": "ewfinfo",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ewfacquire",
+    "binary": "ewfacquire",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "pdfid",
+    "binary": "pdfid",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "pdf-parser",
+    "binary": "pdf-parser",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "xmount",
+    "binary": "xmount",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "dc3dd",
+    "binary": "dc3dd",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "dcfldd",
+    "binary": "dcfldd",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "strings",
+    "binary": "strings",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "xxd",
+    "binary": "xxd",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "file",
+    "binary": "file",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "7z",
+    "binary": "7z",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "extundelete",
+    "binary": "extundelete",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "ext4magic",
+    "binary": "ext4magic",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "recoverjpeg",
+    "binary": "recoverjpeg",
+    "category": "forensics",
+    "mode": "manual_approval",
+    "eligible": true
+  },
+  {
+    "id": "rifiuti2",
+    "binary": "rifiuti2",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "log2timeline-py",
+    "binary": "log2timeline.py",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "vol",
+    "binary": "vol",
+    "category": "forensics",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lshw",
+    "binary": "lshw",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "inxi",
+    "binary": "inxi",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "dmidecode",
+    "binary": "dmidecode",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lscpu",
+    "binary": "lscpu",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lsblk",
+    "binary": "lsblk",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lspci",
+    "binary": "lspci",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lsusb",
+    "binary": "lsusb",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "smartctl",
+    "binary": "smartctl",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "nvme",
+    "binary": "nvme",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "hdparm",
+    "binary": "hdparm",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "sensors",
+    "binary": "sensors",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ethtool",
+    "binary": "ethtool",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "hwinfo",
+    "binary": "hwinfo",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "parted",
+    "binary": "parted",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "blkid",
+    "binary": "blkid",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "udisksctl",
+    "binary": "udisksctl",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "sdparm",
+    "binary": "sdparm",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "findmnt",
+    "binary": "findmnt",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lsusb-py",
+    "binary": "lsusb.py",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "lynis",
+    "binary": "lynis",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "chkrootkit",
+    "binary": "chkrootkit",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "rkhunter",
+    "binary": "rkhunter",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "yara",
+    "binary": "yara",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "clamscan",
+    "binary": "clamscan",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "clamdscan",
+    "binary": "clamdscan",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "debsums",
+    "binary": "debsums",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "aide",
+    "binary": "aide",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "gvm-cli",
+    "binary": "gvm-cli",
+    "category": "security",
+    "mode": "authorized_active",
+    "eligible": true
+  },
+  {
+    "id": "gvm-check-setup",
+    "binary": "gvm-check-setup",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "osqueryi",
+    "binary": "osqueryi",
+    "category": "security",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "iw",
+    "binary": "iw",
+    "category": "wireless",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "rfkill",
+    "binary": "rfkill",
+    "category": "wireless",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "wavemon",
+    "binary": "wavemon",
+    "category": "wireless",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "airodump-ng",
+    "binary": "airodump-ng",
+    "category": "wireless",
+    "mode": "passive",
+    "eligible": true
+  },
+  {
+    "id": "bluetoothctl",
+    "binary": "bluetoothctl",
+    "category": "wireless",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "btmgmt",
+    "binary": "btmgmt",
+    "category": "wireless",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "r2",
+    "binary": "r2",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "rizin",
+    "binary": "rizin",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "gdb",
+    "binary": "gdb",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "readelf",
+    "binary": "readelf",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "objdump",
+    "binary": "objdump",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "apktool",
+    "binary": "apktool",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "jadx",
+    "binary": "jadx",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "upx",
+    "binary": "upx",
+    "category": "firmware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "bandit",
+    "binary": "bandit",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "semgrep",
+    "binary": "semgrep",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "shellcheck",
+    "binary": "shellcheck",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ruff",
+    "binary": "ruff",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "pytest",
+    "binary": "pytest",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "gitleaks",
+    "binary": "gitleaks",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "trivy",
+    "binary": "trivy",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "syft",
+    "binary": "syft",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "grype",
+    "binary": "grype",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "hadolint",
+    "binary": "hadolint",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "checkov",
+    "binary": "checkov",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "pip-audit",
+    "binary": "pip-audit",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "govulncheck",
+    "binary": "govulncheck",
+    "category": "devsecops",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "pandoc",
+    "binary": "pandoc",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "jq",
+    "binary": "jq",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "yq",
+    "binary": "yq",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "sqlite3",
+    "binary": "sqlite3",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "sha256sum",
+    "binary": "sha256sum",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "b3sum",
+    "binary": "b3sum",
+    "category": "reporting",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "uname",
+    "binary": "uname",
+    "category": "system",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "free",
+    "binary": "free",
+    "category": "hardware",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "df",
+    "binary": "df",
+    "category": "storage",
+    "mode": "read_only",
+    "eligible": true
+  },
+  {
+    "id": "ip",
+    "binary": "ip",
+    "category": "network",
+    "mode": "read_only",
+    "eligible": true
+  }
+]

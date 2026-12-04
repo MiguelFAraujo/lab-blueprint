@@ -1,0 +1,2 @@
+SebastianCom FieldOps synthetic fixture for read-only forensic smoke tests.
+Status: OK

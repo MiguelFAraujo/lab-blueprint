@@ -1,0 +1,13 @@
+# Exemplo fictício. Copie para authorized-scopes.yaml local e substitua
+# somente após autorização formal. Nunca comite escopos reais de clientes.
+scopes:
+  - id: lab-demo
+    purpose: "Laboratório isolado de treinamento"
+    cidrs:
+      - "192.0.2.0/24"
+    domains:
+      - "example.test"
+    mode: "lab_only"
+    rate_limit_per_second: 1
+    approval_required: true
+    expires_at: "2099-12-31T23:59:59Z"
