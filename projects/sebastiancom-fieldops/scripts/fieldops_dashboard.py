@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from fieldops_core import coverage, recent_runs  # noqa: E402
+from fieldops_core import WORKFLOWS, coverage, recent_runs  # noqa: E402
 
 HTML = r"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,10 +29,8 @@ HTML = r"""<!doctype html>
 <article class="card"><div class="label">Gate de 40%</div><div class="value" id="gate" style="font-size:19px">PENDENTE</div><div class="hint" id="required">Inventário ainda não executado</div></article>
 </section>
 <div class="section"><div><div class="eyebrow">WORKFLOWS</div><h2>Fluxos disponíveis</h2></div><span class="note">Perfis fixos · somente leitura</span></div>
-<section class="rows">
+<section class="rows" id="flows">
 <article class="flow"><div class="symbol">⌘</div><h3>Hardware Quick</h3><p>CPU, memória, volumes e informações do sistema.</p><span class="tag">READ ONLY</span></article>
-<article class="flow"><div class="symbol" style="color:#6db4ff">⌁</div><h3>Network Baseline</h3><p>Interfaces e rotas locais; sem scanning de terceiros.</p><span class="tag">READ ONLY</span></article>
-<article class="flow"><div class="symbol" style="color:#e6ae56">▤</div><h3>Storage Inventory</h3><p>Discos, partições e montagens sem escrever nas mídias.</p><span class="tag">READ ONLY</span></article>
 </section>
 <div class="section"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Execuções recentes</h2></div></div>
 <section class="panel"><table class="table"><thead><tr><th>FLUXO</th><th>DATA / HORA</th><th>DURAÇÃO</th><th>ESTADO</th></tr></thead><tbody id="runs"><tr><td colspan="4" class="empty">Nenhuma execução registrada.</td></tr></tbody></table></section>
@@ -46,6 +44,7 @@ document.getElementById('coverage').textContent=c.coverage_percent+'%';
 document.getElementById('bar').style.width=Math.min(c.coverage_percent,100)+'%';
 document.getElementById('gate').textContent=c.gate==='PASS'?'APROVADO':'PENDENTE';
 document.getElementById('required').textContent='Mínimo '+c.required_validated_adapters+' adaptadores validados';
+if(d.workflows){document.getElementById('flows').innerHTML=d.workflows.map(w=>'<article class="flow"><div class="symbol">⌘</div><h3>'+esc(w.name)+'</h3><p>'+esc(w.description)+'</p><span class="tag">'+esc(w.mode.toUpperCase())+' · '+w.tool_count+' TOOLS</span></article>').join('');}
 const tbody=document.getElementById('runs');tbody.innerHTML=d.recent_runs.length?d.recent_runs.map(x=>'<tr><td>'+esc(x.workflow_id)+'</td><td>'+esc(x.started_at)+'</td><td>'+Number(x.duration_seconds).toFixed(2)+'s</td><td>'+esc(x.status)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">Nenhuma execução registrada.</td></tr>';
 }catch(e){document.getElementById('gate').textContent='OFFLINE';}}
 refresh();setInterval(refresh,15000);
@@ -63,6 +62,16 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps({
                 "coverage": coverage(),
                 "recent_runs": recent_runs(10),
+                "workflows": [
+                    {
+                        "id": k,
+                        "name": v["name"],
+                        "description": v["description"],
+                        "mode": v["mode"],
+                        "tool_count": len(v["commands"]),
+                    }
+                    for k, v in WORKFLOWS.items()
+                ],
             }, ensure_ascii=False).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")

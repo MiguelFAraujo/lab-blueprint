@@ -1,4 +1,4 @@
-from fieldops_core import coverage, run_workflow, WORKFLOWS
+from fieldops_core import ALLOWED_READONLY, WORKFLOWS, coverage, run_workflow
 
 
 def test_catalog_coverage_gate_is_evidence_based(monkeypatch):
@@ -25,10 +25,22 @@ def test_catalog_coverage_gate_is_evidence_based(monkeypatch):
     assert result["gate"] == "PENDING"
 
 
-def test_workflow_catalog_is_fixed():
-    assert set(WORKFLOWS) == {
-        "hardware_quick", "network_baseline", "storage_inventory"
-    }
+def test_workflows_only_use_allowlisted_binaries():
+    assert {
+        "hardware_quick",
+        "hardware_extended",
+        "network_baseline",
+        "storage_inventory",
+        "wireless_inventory",
+        "forensics_triage",
+        "firmware_inspect",
+        "traffic_pcap_inspect",
+        "security_and_reporting",
+    }.issubset(set(WORKFLOWS))
+    for wf in WORKFLOWS.values():
+        assert wf["mode"] == "read_only"
+        for argv in wf["commands"]:
+            assert argv[0] in ALLOWED_READONLY
 
 
 def test_unknown_workflow_is_rejected():

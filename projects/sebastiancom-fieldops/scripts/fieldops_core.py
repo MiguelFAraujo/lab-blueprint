@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "fixtures"
 CATALOG_PATH = ROOT / "config" / "tool-catalog.json"
 STATUS_PATH = ROOT / "config" / "adapter-status.json"
 DATA_DIR = ROOT / "data"
@@ -22,11 +23,16 @@ OUTPUT_LIMIT = 16000
 ALLOWED_READONLY = {
     "uname", "lscpu", "free", "lsblk", "df", "ip", "findmnt",
     "lspci", "lsusb", "lshw", "inxi", "sensors", "smartctl",
-    "nvme", "ethtool", "dig", "host", "whois", "capinfos",
-    "tshark", "exiftool", "file", "sha256sum", "strings",
-    "readelf", "objdump", "bandit", "semgrep", "shellcheck",
-    "ruff", "pytest", "gitleaks", "trivy", "syft", "grype",
-    "pandoc", "jq", "sqlite3", "lynis", "clamscan", "yara",
+    "nvme", "ethtool", "dig", "host", "whois", "traceroute",
+    "capinfos", "captype", "editcap", "mergecap", "text2pcap", "reordercap",
+    "tshark", "exiftool", "file", "sha256sum", "hashdeep", "ssdeep",
+    "strings", "xxd", "binwalk", "binwalk3", "7z", "pdfid", "pdf-parser",
+    "rifiuti2", "ewfinfo", "readelf", "objdump", "r2", "gdb", "upx",
+    "apktool", "jadx", "bandit", "semgrep", "shellcheck", "ruff",
+    "pytest", "gitleaks", "trivy", "syft", "grype", "pandoc",
+    "jq", "sqlite3", "lynis", "clamscan", "yara", "aide", "rkhunter",
+    "hdparm", "parted", "blkid", "udisksctl",
+    "iw", "rfkill", "bluetoothctl", "btmgmt",
 }
 WORKFLOWS: dict[str, dict[str, Any]] = {
     "hardware_quick": {
@@ -41,14 +47,34 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
             ["df", "-hT"],
         ],
     },
+    "hardware_extended": {
+        "name": "Inventário estendido de hardware",
+        "description": "Barramentos PCI/USB, sensores, discos, partições e interfaces; somente leitura.",
+        "mode": "read_only",
+        "commands": [
+            ["lspci"],
+            ["lsusb"],
+            ["sensors"],
+            ["blkid"],
+            ["udisksctl", "status"],
+            ["smartctl", "--version"],
+            ["hdparm", "-V"],
+            ["parted", "--version"],
+            ["ethtool", "--version"],
+        ],
+    },
     "network_baseline": {
         "name": "Baseline de rede local",
-        "description": "Interfaces e rotas locais; sem varredura de outros hosts.",
+        "description": "Interfaces, rotas e resolução DNS local; sem varredura de outros hosts.",
         "mode": "read_only",
         "commands": [
             ["ip", "-brief", "address"],
             ["ip", "route"],
             ["ip", "link", "show"],
+            ["dig", "+short", "localhost"],
+            ["host", "localhost"],
+            ["whois", "--version"],
+            ["traceroute", "--version"],
         ],
     },
     "storage_inventory": {
@@ -59,6 +85,78 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
             ["lsblk", "-J", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL"],
             ["findmnt", "-J"],
             ["df", "-hT"],
+        ],
+    },
+    "wireless_inventory": {
+        "name": "Inventário wireless e Bluetooth",
+        "description": "Adaptadores sem fio, rfkill e controladores Bluetooth; somente leitura.",
+        "mode": "read_only",
+        "commands": [
+            ["iw", "dev"],
+            ["rfkill", "list"],
+            ["bluetoothctl", "--version"],
+            ["btmgmt", "--version"],
+        ],
+    },
+    "forensics_triage": {
+        "name": "Triagem forense (somente leitura)",
+        "description": "Identificação de arquivos, hashes, metadados e análise em fixtures locais.",
+        "mode": "read_only",
+        "commands": [
+            ["file", str(FIXTURES / "sample.txt")],
+            ["strings", str(FIXTURES / "sample.txt")],
+            ["xxd", str(FIXTURES / "sample.txt")],
+            ["sha256sum", str(FIXTURES / "sample.txt")],
+            ["hashdeep", str(FIXTURES / "sample.txt")],
+            ["ssdeep", str(FIXTURES / "sample.txt")],
+            ["exiftool", str(FIXTURES / "sample.pdf")],
+            ["binwalk3", "--version"],
+            ["7z", "l", str(FIXTURES / "sample.zip")],
+            ["pdfid", str(FIXTURES / "sample.pdf")],
+            ["pdf-parser", "--stats", str(FIXTURES / "sample.pdf")],
+            ["rifiuti2", "--version"],
+            ["ewfinfo", "-V"],
+        ],
+    },
+    "firmware_inspect": {
+        "name": "Inspeção de binários e firmware",
+        "description": "Cabeçalhos ELF e verificação de ferramentas de análise estática.",
+        "mode": "read_only",
+        "commands": [
+            ["readelf", "-h", "/bin/ls"],
+            ["objdump", "-f", "/bin/ls"],
+            ["r2", "-v"],
+            ["gdb", "--version"],
+            ["upx", "--version"],
+            ["apktool", "--version"],
+            ["jadx", "--version"],
+        ],
+    },
+    "traffic_pcap_inspect": {
+        "name": "Inspeção de capturas PCAP",
+        "description": "Análise somente leitura de capturas de pacotes em fixture local.",
+        "mode": "read_only",
+        "commands": [
+            ["capinfos", str(FIXTURES / "sample.pcap")],
+            ["captype", str(FIXTURES / "sample.pcap")],
+            ["tshark", "-r", str(FIXTURES / "sample.pcap")],
+            ["text2pcap", "-v"],
+            ["reordercap", "-v"],
+        ],
+    },
+    "security_and_reporting": {
+        "name": "Auditoria defensiva e relatórios",
+        "description": "Regras YARA, utilitários de auditoria, JSON, SQLite e suíte de testes.",
+        "mode": "read_only",
+        "commands": [
+            ["yara", str(FIXTURES / "sample.yara"), str(FIXTURES / "sample.txt")],
+            ["lynis", "--version"],
+            ["clamscan", "--version"],
+            ["aide", "--version"],
+            ["rkhunter", "--version"],
+            ["jq", ".", str(FIXTURES / "sample.json")],
+            ["sqlite3", ":memory:", "select 1;"],
+            ["pytest", "--version"],
         ],
     },
 }
@@ -79,10 +177,11 @@ def load_adapter_status() -> dict[str, Any]:
 
 def inventory() -> list[dict[str, Any]]:
     rows = []
+    adapter_map = load_adapter_status().get("adapters", {})
     for item in load_catalog():
         binary = item["binary"]
         path = shutil.which(binary)
-        state = load_adapter_status().get("adapters", {}).get(item["id"], {})
+        state = adapter_map.get(item["id"], {})
         validated = bool(
             path and item.get("eligible", True)
             and state.get("status") == "validated"
