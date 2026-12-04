@@ -1,4 +1,4 @@
-"""Professional HTML technical report generation from real SQLite runs and Service Orders."""
+"""Professional HTML technical report generation under IDT FieldOps · SebastianCom."""
 from __future__ import annotations
 
 import html
@@ -52,7 +52,7 @@ def generate_report_html(
         )
 
     equip_block = (
-        f"<p><strong>Ordem de Serviço:</strong> {html.escape(order_info['os_number'])} | "
+        f"<p><strong>Ordem de Serviço (IDT Service Desk / SebastianCom):</strong> {html.escape(order_info['os_number'])} | "
         f"<strong>Cliente Ref:</strong> {html.escape(order_info['client_ref'])} | "
         f"<strong>Consentimento:</strong> {'Sim' if order_info['client_consent'] else 'Não registrado'}</p>"
         f"<p><strong>Equipamento:</strong> {html.escape(order_info['device_type'])} — "
@@ -72,27 +72,29 @@ def generate_report_html(
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>Laudo Técnico SebastianCom FieldOps — {html.escape(run_id)}</title>
+  <title>Laudo Técnico IDT FieldOps — {html.escape(run_id)}</title>
   <style>
-    body{{font-family:system-ui,-apple-system,sans-serif;background:#f6f8fb;color:#0b0f19;margin:0;padding:32px}}
-    .sheet{{max-width:980px;margin:auto;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:32px;box-shadow:0 10px 30px rgba(11,15,25,.08)}}
-    .head{{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #c5162e;padding-bottom:16px;margin-bottom:24px}}
-    .brand{{font-size:20px;font-weight:800;color:#0b0f19}} .brand span{{color:#c5162e}}
-    .meta{{background:#f1f5f9;border-radius:8px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.6}}
-    h2{{font-size:16px;color:#0b0f19;border-left:4px solid #c5162e;padding-left:10px;margin:22px 0 10px}}
+    body{{font-family:'Sora',system-ui,-apple-system,sans-serif;background:#f6f7f1;color:#05080d;margin:0;padding:32px}}
+    .sheet{{max-width:980px;margin:auto;background:#fff;border:1px solid #dce2d6;border-radius:14px;padding:32px;box-shadow:0 12px 34px rgba(5,8,13,.08)}}
+    .head{{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0077ed;padding-bottom:16px;margin-bottom:24px}}
+    .brand{{font-size:20px;font-weight:800;color:#05080d}} .brand span{{color:#0077ed}}
+    .sub{{font-size:11px;color:#64748b;letter-spacing:.6px}}
+    .meta{{background:#f1f5f9;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.6}}
+    h2{{font-size:16px;color:#05080d;border-left:4px solid #35c7df;padding-left:10px;margin:22px 0 10px}}
     table{{width:100%;border-collapse:collapse;font-size:12px}}
     th,td{{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}}
-    th{{background:#0b0f19;color:#f6f8fb;font-size:11px;letter-spacing:.5px}}
+    th{{background:#05080d;color:#f8fafc;font-size:11px;letter-spacing:.5px}}
+    code,pre{{font-family:'JetBrains Mono',monospace}}
     pre{{margin:0;white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto;color:#334155}}
     .badge{{padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px}}
-    .b-ok{{background:#dcfce7;color:#166534}} .b-error,.b-timeout{{background:#fee2e2;color:#991b1b}} .b-not_installed{{background:#e2e8f0;color:#475569}}
+    .b-ok{{background:#dcfce7;color:#15803d}} .b-error,.b-timeout{{background:#fee2e2;color:#b91c1c}} .b-not_installed{{background:#e2e8f0;color:#475569}}
     .foot{{margin-top:24px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;display:flex;justify-content:space-between}}
   </style>
 </head>
 <body>
   <article class="sheet">
     <header class="head">
-      <div class="brand">SebastianCom <span>FieldOps</span> · Laudo Técnico</div>
+      <div><div class="brand">IDT <span>FieldOps</span> · Laudo Técnico</div><div class="sub">Inteligência do Topo · Unidade Técnica SebastianCom</div></div>
       <div><strong>Run ID:</strong> <code>{html.escape(run_id)}</code></div>
     </header>
     <section class="meta">
@@ -111,7 +113,7 @@ def generate_report_html(
     <p>{html.escape(tech_conclusion)}</p>
     <footer class="foot">
       <span>Evidência JSON: reports/{html.escape(run_id)}.json</span>
-      <span>SebastianCom Labs — Local-First</span>
+      <span>IDT FieldOps · Inteligência do Topo (Local-First)</span>
     </footer>
   </article>
 </body>

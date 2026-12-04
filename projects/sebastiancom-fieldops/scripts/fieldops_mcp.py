@@ -42,7 +42,7 @@ from fieldops.service_desk import (  # noqa: E402
     update_order,
 )
 
-server = MCPServer("SebastianCom FieldOps")
+server = MCPServer("IDT FieldOps")
 
 
 @server.tool()

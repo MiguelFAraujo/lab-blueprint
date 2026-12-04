@@ -1,9 +1,13 @@
-"""FieldOps 2.0 HTTP REST API and web server (loopback-bound, modular, zero fake controls)."""
+"""IDT FieldOps HTTP REST API and web server with optional/enforced token access control."""
 from __future__ import annotations
 
+import hmac
 import json
+import os
+import secrets
 import sys
 from datetime import datetime, timezone
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -38,8 +42,10 @@ from fieldops.service_desk import (  # noqa: E402
     register_device,
     update_order,
 )
-from fieldops.ui import render_app_html  # noqa: E402
+from fieldops.ui import render_app_html, render_login_html  # noqa: E402
 from validate_adapters import validate_all_adapters  # noqa: E402
+
+SESSION_COOKIE = "fieldops_session"
 
 
 def _get_settings(db_path: Path | None = None) -> dict[str, str]:
@@ -60,7 +66,7 @@ def _set_setting(key: str, value: str, db_path: Path | None = None) -> dict[str,
     return _get_settings(db_path)
 
 
-def build_overview_payload() -> dict[str, Any]:
+def build_overview_payload(auth_enabled: bool = False) -> dict[str, Any]:
     db_path = fieldops_core.DB_PATH
     cov = fieldops_core.coverage()
     runs = fieldops_core.recent_runs(25)
@@ -71,6 +77,7 @@ def build_overview_payload() -> dict[str, Any]:
     infra = list_infra_checks(db_path=db_path)
     alerts = [r for r in runs if r["status"] != "OK"]
     return {
+        "auth_enabled": auth_enabled,
         "coverage": cov,
         "workflows": [
             {
@@ -105,22 +112,53 @@ def build_overview_payload() -> dict[str, Any]:
     }
 
 
+class FieldOpsServer(ThreadingHTTPServer):
+    def __init__(self, server_address: tuple[str, int], handler_cls: type[BaseHTTPRequestHandler], access_token: str = ""):
+        self.access_token = access_token
+        super().__init__(server_address, handler_cls)
+
+
 class FieldOpsHandler(BaseHTTPRequestHandler):
-    def _send_json(self, code: int, payload: Any) -> None:
+    def _access_token(self) -> str:
+        return getattr(self.server, "access_token", "")
+
+    def _is_authenticated(self, parsed_url) -> bool:
+        expected = self._access_token()
+        if not expected:
+            return True
+        auth_hdr = self.headers.get("Authorization", "")
+        if auth_hdr.startswith("Bearer ") and hmac.compare_digest(auth_hdr[7:].strip(), expected):
+            return True
+        cookie_hdr = self.headers.get("Cookie", "")
+        if cookie_hdr:
+            c = SimpleCookie()
+            c.load(cookie_hdr)
+            if SESSION_COOKIE in c and hmac.compare_digest(c[SESSION_COOKIE].value, expected):
+                return True
+        qs = parse_qs(parsed_url.query)
+        if "token" in qs and hmac.compare_digest(qs["token"][0], expected):
+            return True
+        return False
+
+    def _send_json(self, code: int, payload: Any, extra_headers: dict[str, str] | None = None) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in (extra_headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
-    def _send_html(self, code: int, text: str) -> None:
+    def _send_html(self, code: int, text: str, extra_headers: dict[str, str] | None = None) -> None:
         body = text.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in (extra_headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
@@ -135,12 +173,26 @@ class FieldOpsHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         db_path = fieldops_core.DB_PATH
+        authed = self._is_authenticated(parsed)
+
+        if path == "/":
+            if not authed:
+                self._send_html(200, render_login_html())
+                return
+            extra = None
+            qs = parse_qs(parsed.query)
+            if self._access_token() and "token" in qs:
+                extra = {"Set-Cookie": f"{SESSION_COOKIE}={self._access_token()}; HttpOnly; SameSite=Lax; Path=/"}
+            self._send_html(200, render_app_html(), extra_headers=extra)
+            return
+
+        if not authed:
+            self._send_json(401, {"error": "unauthorized"})
+            return
 
         try:
-            if path == "/":
-                self._send_html(200, render_app_html())
-            elif path == "/api/overview":
-                self._send_json(200, build_overview_payload())
+            if path == "/api/overview":
+                self._send_json(200, build_overview_payload(auth_enabled=bool(self._access_token())))
             elif path.startswith("/api/runs/"):
                 run_id = path.split("/api/runs/", 1)[1].strip("/")
                 self._send_json(200, fieldops_core.get_run_detail(run_id))
@@ -165,10 +217,32 @@ class FieldOpsHandler(BaseHTTPRequestHandler):
             self._send_json(500, {"error": str(exc)})
 
     def do_POST(self) -> None:
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
         db_path = fieldops_core.DB_PATH
         try:
             data = self._read_json()
+
+            if path == "/api/auth/login":
+                expected = self._access_token()
+                tok = str(data.get("token", ""))
+                if not expected or hmac.compare_digest(tok, expected):
+                    record_audit("auth.login", "web", "session", "OK", db_path=db_path)
+                    extra = {"Set-Cookie": f"{SESSION_COOKIE}={expected}; HttpOnly; SameSite=Lax; Path=/"} if expected else {}
+                    self._send_json(200, {"authenticated": True}, extra_headers=extra)
+                else:
+                    record_audit("auth.denied", "web", "session", "FAILED", db_path=db_path)
+                    self._send_json(401, {"error": "Token inválido"})
+                return
+
+            if path == "/api/auth/logout":
+                self._send_json(200, {"authenticated": False}, extra_headers={"Set-Cookie": f"{SESSION_COOKIE}=; Max-Age=0; Path=/"})
+                return
+
+            if not self._is_authenticated(parsed):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+
             if path == "/api/workflows/run":
                 wf_id = str(data.get("workflow_id", ""))
                 os_num = str(data.get("os_number", ""))
@@ -292,8 +366,12 @@ class FieldOpsHandler(BaseHTTPRequestHandler):
             self._send_json(500, {"error": str(exc)})
 
     def log_message(self, fmt: str, *args: Any) -> None:
-        print("[FieldOps 2.0 HTTP] " + fmt % args)
+        print("[IDT FieldOps HTTP] " + fmt % args)
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8787) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), FieldOpsHandler)
+def create_server(host: str = "127.0.0.1", port: int = 8787, access_token: str | None = None) -> FieldOpsServer:
+    token = access_token if access_token is not None else os.environ.get("FIELDOPS_ACCESS_TOKEN", "")
+    if host not in ("127.0.0.1", "localhost", "::1") and not token:
+        # Enforce auth automatically whenever binding outside loopback
+        token = secrets.token_urlsafe(24)
+    return FieldOpsServer((host, port), FieldOpsHandler, access_token=token)

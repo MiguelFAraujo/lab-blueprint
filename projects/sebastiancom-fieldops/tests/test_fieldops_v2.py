@@ -160,7 +160,7 @@ def test_end_to_end_http_api_and_report_generation(tmp_path: Path, monkeypatch):
 
         st, html_home = req("/")
         assert st == 200
-        assert "FieldOps 2.0" in html_home
+        assert "IDT FieldOps" in html_home
 
         # Device -> Order -> Run workflow -> Report
         st, dev_raw = req("/api/devices", "POST", {"device_type": "Notebook", "manufacturer": "Acer", "model": "Aspire"})
@@ -227,3 +227,65 @@ def test_mcp_server_tools_registered():
         "get_audit_log",
     }
     assert expected.issubset(names)
+
+
+def test_access_control_token_and_cookie(tmp_path: Path, monkeypatch):
+    db = tmp_path / "auth.sqlite3"
+    monkeypatch.setattr(fieldops_core, "DB_PATH", db)
+    monkeypatch.setattr(fieldops_core, "ROOT", tmp_path)
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "config" / "tool-catalog.json").write_text("[]", encoding="utf-8")
+
+    server = create_server("127.0.0.1", 0, access_token="secret-test-token")
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        # Unauthenticated GET / shows login screen
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
+            assert resp.status == 200
+            assert "Acesso Autenticado" in resp.read().decode("utf-8")
+
+        # Unauthenticated API call returns 401
+        with pytest.raises(urllib.error.HTTPError) as err:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/overview", timeout=5)
+        assert err.value.code == 401
+
+        # Wrong token on login returns 401 and logs auth.denied
+        bad_req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/auth/login",
+            data=b'{"token":"wrong"}',
+            method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        with pytest.raises(urllib.error.HTTPError) as err2:
+            urllib.request.urlopen(bad_req, timeout=5)
+        assert err2.value.code == 401
+
+        # Bearer token works
+        ok_req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/overview",
+            headers={"Authorization": "Bearer secret-test-token"},
+        )
+        with urllib.request.urlopen(ok_req, timeout=5) as resp:
+            assert resp.status == 200
+            assert json.loads(resp.read().decode("utf-8"))["auth_enabled"] is True
+
+        events = list_audit_events(db_path=db)
+        assert any(e["event_type"] == "auth.denied" for e in events)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_cli_status_and_workflows(capsys):
+    import fieldops_cli
+
+    assert fieldops_cli.main(["status"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["platform"] == "IDT FieldOps"
+
+    assert fieldops_cli.main(["workflows"]) == 0
+    wfs = json.loads(capsys.readouterr().out)
+    assert len(wfs) >= 9
+
