@@ -1,5 +1,9 @@
 # Arquitetura — SebastianCom FieldOps
 
+## Estado implementado versus arquitetura-alvo
+
+A arquitetura abaixo descreve o destino da plataforma. O MVP entregue neste branch implementa inventário/cobertura, SQLite, dashboard local somente leitura e um servidor MCP com três workflows predefinidos. Integrações com Raspberry Pi, Orange Pi, Tailscale, n8n, Uptime Kuma, Netdata e Dashy ainda precisam ser instaladas/configuradas e verificadas no laboratório real.
+
 ## 1. Visão lógica
 
 ```mermaid
