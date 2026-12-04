@@ -30,7 +30,7 @@ O FieldOps transforma ferramentas do Kali Linux em fluxos profissionais de atend
 
 ## O que já existe neste branch
 
-- Catálogo candidato de **143 executáveis** para conferir no host.
+- Catálogo candidato de **147 executáveis** para conferir no host.
 - Inventário dinâmico e cálculo de meta de 40%.
 - Núcleo inicial com três fluxos predefinidos, somente leitura.
 - Histórico local em SQLite e relatórios JSON por execução.
@@ -43,7 +43,7 @@ Isso é uma base funcional inicial, não a plataforma final. A cobertura real ai
 
 ## Meta de integração de ferramentas — 40%
 
-A lista de 143 nomes é um catálogo candidato, não uma afirmação de que todos estão instalados. O inventário detecta os binários disponíveis no Kali.
+A lista de 147 nomes é um catálogo candidato, não uma afirmação de que todos estão instalados. O inventário detecta os binários disponíveis no Kali.
 
 `cobertura = adaptadores_validados / ferramentas_elegiveis_instaladas * 100`
 
