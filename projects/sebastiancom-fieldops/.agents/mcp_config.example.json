@@ -1,15 +1,10 @@
 {
   "mcpServers": {
     "sebastiancom-fieldops": {
-      "command": "/home/kali/projetos/sebastiancom-fieldops/.venv/bin/python",
+      "command": "/ABSOLUTE/PATH/TO/PROJECT/.venv/bin/python",
       "args": [
-        "-m",
-        "fieldops_mcp"
-      ],
-      "env": {
-        "PYTHONPATH": "/home/kali/projetos/sebastiancom-fieldops/src",
-        "FIELDOPS_CONFIG": "/home/kali/projetos/sebastiancom-fieldops/config"
-      }
+        "/ABSOLUTE/PATH/TO/PROJECT/scripts/fieldops_mcp.py"
+      ]
     }
   }
 }
