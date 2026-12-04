@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SebastianCom FieldOps core: dynamic Kali inventory and fixed read-only workflows."""
+"""SebastianCom FieldOps core: dynamic Kali inventory, quality states, and read-only workflows."""
 from __future__ import annotations
 
 import json
@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import time
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -41,40 +42,34 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
         "mode": "read_only",
         "commands": [
             ["uname", "-a"],
-            ["lscpu"],
-            ["free", "-h"],
-            ["lsblk", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL"],
-            ["df", "-hT"],
+            ["lscpu", "-J"],
+            ["free", "-m"],
+            ["lsblk", "-J", "-b", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL"],
+            ["df", "-PT"],
         ],
     },
     "hardware_extended": {
         "name": "Inventário estendido de hardware",
-        "description": "Barramentos PCI/USB, sensores, discos, partições e interfaces; somente leitura.",
+        "description": "Barramentos PCI/USB, sensores térmicos, discos e dispositivos SMART; somente leitura.",
         "mode": "read_only",
         "commands": [
             ["lspci"],
             ["lsusb"],
-            ["sensors"],
-            ["blkid"],
+            ["sensors", "-j"],
             ["udisksctl", "status"],
-            ["smartctl", "--version"],
-            ["hdparm", "-V"],
-            ["parted", "--version"],
-            ["ethtool", "--version"],
+            ["smartctl", "--scan"],
         ],
     },
     "network_baseline": {
         "name": "Baseline de rede local",
-        "description": "Interfaces, rotas e resolução DNS local; sem varredura de outros hosts.",
+        "description": "Interfaces, drivers NIC, resolução DNS local e traceroute loopback.",
         "mode": "read_only",
         "commands": [
-            ["ip", "-brief", "address"],
-            ["ip", "route"],
-            ["ip", "link", "show"],
+            ["ip", "-j", "addr", "show"],
+            ["ethtool", "-i", "eth0"],
             ["dig", "+short", "localhost"],
             ["host", "localhost"],
-            ["whois", "--version"],
-            ["traceroute", "--version"],
+            ["traceroute", "-n", "-m", "2", "127.0.0.1"],
         ],
     },
     "storage_inventory": {
@@ -82,20 +77,19 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
         "description": "Dispositivos, partições e montagens; sem escrita nas mídias.",
         "mode": "read_only",
         "commands": [
-            ["lsblk", "-J", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL"],
+            ["lsblk", "-J", "-b", "-o", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL"],
             ["findmnt", "-J"],
-            ["df", "-hT"],
+            ["df", "-PT"],
         ],
     },
     "wireless_inventory": {
         "name": "Inventário wireless e Bluetooth",
-        "description": "Adaptadores sem fio, rfkill e controladores Bluetooth; somente leitura.",
+        "description": "Interfaces Wi-Fi, rfkill JSON e controladores Bluetooth; somente leitura.",
         "mode": "read_only",
         "commands": [
             ["iw", "dev"],
-            ["rfkill", "list"],
-            ["bluetoothctl", "--version"],
-            ["btmgmt", "--version"],
+            ["rfkill", "-J"],
+            ["btmgmt", "info"],
         ],
     },
     "forensics_triage": {
@@ -103,60 +97,54 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
         "description": "Identificação de arquivos, hashes, metadados e análise em fixtures locais.",
         "mode": "read_only",
         "commands": [
-            ["file", str(FIXTURES / "sample.txt")],
+            ["file", "-b", str(FIXTURES / "sample.txt")],
             ["strings", str(FIXTURES / "sample.txt")],
-            ["xxd", str(FIXTURES / "sample.txt")],
+            ["xxd", "-l", "32", str(FIXTURES / "sample.txt")],
             ["sha256sum", str(FIXTURES / "sample.txt")],
             ["hashdeep", str(FIXTURES / "sample.txt")],
-            ["ssdeep", str(FIXTURES / "sample.txt")],
-            ["exiftool", str(FIXTURES / "sample.pdf")],
-            ["binwalk3", "--version"],
+            ["ssdeep", "-s", str(FIXTURES / "sample.txt")],
+            ["exiftool", "-j", str(FIXTURES / "sample.pdf")],
             ["7z", "l", str(FIXTURES / "sample.zip")],
             ["pdfid", str(FIXTURES / "sample.pdf")],
             ["pdf-parser", "--stats", str(FIXTURES / "sample.pdf")],
-            ["rifiuti2", "--version"],
-            ["ewfinfo", "-V"],
+            ["binwalk", str(FIXTURES / "sample.zip")],
+            ["binwalk3", str(FIXTURES / "sample.zip")],
         ],
     },
     "firmware_inspect": {
         "name": "Inspeção de binários e firmware",
-        "description": "Cabeçalhos ELF e verificação de ferramentas de análise estática.",
+        "description": "Análise estática real de cabeçalhos ELF, seções e símbolos.",
         "mode": "read_only",
         "commands": [
             ["readelf", "-h", "/bin/ls"],
             ["objdump", "-f", "/bin/ls"],
-            ["r2", "-v"],
-            ["gdb", "--version"],
-            ["upx", "--version"],
-            ["apktool", "--version"],
-            ["jadx", "--version"],
+            ["r2", "-q", "-c", "iI", "/bin/ls"],
+            ["gdb", "-batch", "-ex", "file /bin/ls", "-ex", "info target"],
         ],
     },
     "traffic_pcap_inspect": {
         "name": "Inspeção de capturas PCAP",
-        "description": "Análise somente leitura de capturas de pacotes em fixture local.",
+        "description": "Análise e manipulação funcional de capturas PCAP em fixture local.",
         "mode": "read_only",
         "commands": [
-            ["capinfos", str(FIXTURES / "sample.pcap")],
+            ["capinfos", "-M", str(FIXTURES / "sample.pcap")],
             ["captype", str(FIXTURES / "sample.pcap")],
-            ["tshark", "-r", str(FIXTURES / "sample.pcap")],
-            ["text2pcap", "-v"],
-            ["reordercap", "-v"],
+            ["tshark", "-r", str(FIXTURES / "sample.pcap"), "-T", "fields", "-e", "frame.number", "-e", "ip.src"],
+            ["editcap", "-F", "pcap", str(FIXTURES / "sample.pcap"), "/tmp/fieldops_editcap.pcap"],
+            ["reordercap", str(FIXTURES / "sample.pcap"), "/tmp/fieldops_reorder.pcap"],
+            ["mergecap", "-w", "/tmp/fieldops_merge.pcap", str(FIXTURES / "sample.pcap"), str(FIXTURES / "sample.pcap")],
+            ["text2pcap", "-q", str(FIXTURES / "sample.hex"), "/tmp/fieldops_t2p.pcap"],
         ],
     },
     "security_and_reporting": {
         "name": "Auditoria defensiva e relatórios",
-        "description": "Regras YARA, utilitários de auditoria, JSON, SQLite e suíte de testes.",
+        "description": "Regras YARA, consulta JSON/SQLite e coleta da suíte de testes.",
         "mode": "read_only",
         "commands": [
             ["yara", str(FIXTURES / "sample.yara"), str(FIXTURES / "sample.txt")],
-            ["lynis", "--version"],
-            ["clamscan", "--version"],
-            ["aide", "--version"],
-            ["rkhunter", "--version"],
-            ["jq", ".", str(FIXTURES / "sample.json")],
-            ["sqlite3", ":memory:", "select 1;"],
-            ["pytest", "--version"],
+            ["jq", "-r", ".project", str(FIXTURES / "sample.json")],
+            ["sqlite3", ":memory:", "select 42;"],
+            ["pytest", "--collect-only", "-q"],
         ],
     },
 }
@@ -182,19 +170,36 @@ def inventory() -> list[dict[str, Any]]:
         binary = item["binary"]
         path = shutil.which(binary)
         state = adapter_map.get(item["id"], {})
+        quality_state = state.get("quality_state")
+        if not quality_state:
+            if state.get("status") == "validated" and state.get("smoke_test_passed") is True and state.get("evidence_ref"):
+                quality_state = "CALLABLE" if state.get("version_check_only") else "VALIDATED"
+            elif path:
+                quality_state = "DETECTED"
+            else:
+                quality_state = "NOT_TESTED"
+
         validated = bool(
             path and item.get("eligible", True)
-            and state.get("status") == "validated"
+            and quality_state == "VALIDATED"
             and state.get("smoke_test_passed") is True
+            and not state.get("version_check_only", False)
             and state.get("workflow_id")
             and state.get("evidence_ref")
         )
+        callable_ok = bool(path and quality_state in {"CALLABLE", "FUNCTIONAL", "VALIDATED"})
         rows.append({
             **item,
             "installed": bool(path),
             "path": path,
+            "quality_state": quality_state,
             "adapter_status": state.get("status", "not_implemented"),
+            "callable_ok": callable_ok,
             "validated": validated,
+            "duration_seconds": state.get("duration_seconds"),
+            "parsed_summary": state.get("parsed_summary"),
+            "workflow_id": state.get("workflow_id"),
+            "evidence_ref": state.get("evidence_ref"),
         })
     return rows
 
@@ -202,16 +207,38 @@ def inventory() -> list[dict[str, Any]]:
 def coverage() -> dict[str, Any]:
     rows = inventory()
     installed = [x for x in rows if x.get("eligible", True) and x["installed"]]
+    callable_list = [x for x in installed if x["callable_ok"]]
     validated = [x for x in installed if x["validated"]]
     required = math.ceil(len(installed) * 0.40)
     pct = (len(validated) / len(installed) * 100) if installed else 0.0
+    callable_pct = (len(callable_list) / len(installed) * 100) if installed else 0.0
+
+    by_cat: dict[str, dict[str, int]] = defaultdict(lambda: {
+        "installed": 0, "validated": 0, "callable": 0, "blocked": 0, "detected": 0
+    })
+    for x in installed:
+        c = by_cat[x["category"]]
+        c["installed"] += 1
+        qs = x["quality_state"]
+        if qs == "VALIDATED":
+            c["validated"] += 1
+        elif qs == "CALLABLE":
+            c["callable"] += 1
+        elif qs == "BLOCKED":
+            c["blocked"] += 1
+        else:
+            c["detected"] += 1
+
     return {
         "catalog_entries": len(rows),
         "eligible_installed": len(installed),
+        "callable_adapters": len(callable_list),
+        "callable_percent": round(callable_pct, 2),
         "validated_adapters": len(validated),
         "required_validated_adapters": required,
         "coverage_percent": round(pct, 2),
         "gate": "PASS" if installed and len(validated) >= required else "PENDING",
+        "categories": dict(sorted(by_cat.items())),
         "installed": installed,
         "not_installed": [x for x in rows if not x["installed"]],
     }
@@ -230,6 +257,19 @@ def init_db() -> None:
                 result_json TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS adapter_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tool_id TEXT NOT NULL,
+                quality_state TEXT NOT NULL,
+                workflow_id TEXT NOT NULL,
+                executed_at TEXT NOT NULL,
+                duration_seconds REAL NOT NULL,
+                evidence_ref TEXT NOT NULL,
+                parsed_json TEXT NOT NULL,
+                error TEXT NOT NULL
+            )
+        """)
 
 
 def recent_runs(limit: int = 10) -> list[dict[str, Any]]:
@@ -239,6 +279,17 @@ def recent_runs(limit: int = 10) -> list[dict[str, Any]]:
         rows = conn.execute(
             "SELECT run_id, workflow_id, started_at, duration_seconds, status "
             "FROM runs ORDER BY started_at DESC LIMIT ?", (limit,)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def recent_adapter_runs(limit: int = 20) -> list[dict[str, Any]]:
+    init_db()
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT tool_id, quality_state, workflow_id, executed_at, duration_seconds, evidence_ref "
+            "FROM adapter_runs ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -317,7 +368,6 @@ if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUT = ROOT / "data" / "inventory"
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = inventory()
     summary = coverage()
     (OUT / "tool-inventory.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -325,7 +375,7 @@ if __name__ == "__main__":
     print(
         f"Catálogo: {summary['catalog_entries']} | "
         f"Instaladas: {summary['eligible_installed']} | "
-        f"Validadas: {summary['validated_adapters']} | "
-        f"Meta: {summary['required_validated_adapters']} | "
-        f"Cobertura: {summary['coverage_percent']}% | Gate: {summary['gate']}"
+        f"Callable+: {summary['callable_adapters']} ({summary['callable_percent']}%) | "
+        f"Funcionais Validadas: {summary['validated_adapters']} ({summary['coverage_percent']}%) | "
+        f"Meta: {summary['required_validated_adapters']} | Gate: {summary['gate']}"
     )
