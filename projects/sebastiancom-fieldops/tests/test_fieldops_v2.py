@@ -5,7 +5,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -94,11 +94,8 @@ def test_scheduler_persistence_window_dedup_pause_and_failure(tmp_path: Path):
 
     # Pause -> nothing enqueued even inside window
     set_schedule_enabled(job["job_id"], False, db_path=db)
-    inside = datetime.now(timezone.utc).replace(hour=21, minute=0, second=0, microsecond=0)
-    if inside < datetime.fromisoformat(job["next_run_at"]):
-        from datetime import timedelta
-        inside = datetime.fromisoformat(job["next_run_at"]) + timedelta(minutes=1)
-        inside = inside.replace(hour=21)
+    next_run = datetime.fromisoformat(job["next_run_at"])
+    inside = (next_run + timedelta(days=1)).replace(hour=12, minute=0, second=0)
     assert collect_due_jobs(fieldops_core.WORKFLOWS, now_dt=inside, db_path=db) == []
 
     # Resume -> enqueued once; duplicate enqueue rejected
